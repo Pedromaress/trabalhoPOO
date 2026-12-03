@@ -6,6 +6,11 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+import Modelo.Materia;
+import Serviços.Arquivos;
+//importando a tela de matereas feitas
+import java.util.ArrayList;
+
 public class PainelRematricula extends JFrame {
 
     private JTextField txtNome;
@@ -15,6 +20,12 @@ public class PainelRematricula extends JFrame {
     private JButton btnMatricular;
     private JButton btnCancelarMatricula;
     private JButton btnConcluir;
+    //atributos do dialogoMateriasFeitas
+    private DefaultTableModel modeloMaterias;
+    private JScrollPane painelMaterias;
+
+    //array pras materias concluidas
+    private ArrayList<String> concluidas = new ArrayList<>();
 
     public PainelRematricula(){
 
@@ -86,13 +97,36 @@ public class PainelRematricula extends JFrame {
             @Override
             public void actionPerformed(ActionEvent e) {
 
-                JDialog materiasFeitas = new JDialog();
+                //nao sei bem oq é entao deixei comentado momentaneamente ok mike
+                //JDialog materiasFeitas = new JDialog();
 
-
+                iniciar();
             }
         });
 
     }
+    private void iniciar() {
+        //pega o periodo escolhido no combo (index 0 = 1º periodo, por isso o +1)
+        int periodo = cbPeriodos.getSelectedIndex() + 1;
+
+        //no 1º periodo nao tem periodo anterior, entao nao abre o dialogo
+        if (periodo > 1) {
+            //lista so com as materias do periodo anterior ao escolhido
+            ArrayList<Materia> anteriores = new ArrayList<>();
+            for (Materia m : new Arquivos().importarDoTxt()) {
+                if (m.getPeriodo() == periodo - 1) {
+                    anteriores.add(m);
+                }
+            }
+
+            //abre o dialogo e so continua quando ele for fechado (modal)
+            DialogoMateriasFeitas dialogo = new DialogoMateriasFeitas(this, periodo - 1, anteriores);
+            dialogo.setVisible(true);
+            //guarda os codigos das materias que o aluno marcou
+            concluidas = dialogo.getConcluidas();
+        }
+    }
+
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(new Runnable() {
