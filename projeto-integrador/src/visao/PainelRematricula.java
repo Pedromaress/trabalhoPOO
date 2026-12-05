@@ -24,8 +24,10 @@ public class PainelRematricula extends JFrame {
     private DefaultTableModel modeloMaterias;
     private JScrollPane painelMaterias;
 
+
     //array pras materias concluidas
     private ArrayList<String> concluidas = new ArrayList<>();
+    private ArrayList<Materia> matriculadas = new ArrayList<>();
 
     public PainelRematricula(){
 
@@ -69,11 +71,10 @@ public class PainelRematricula extends JFrame {
 
         String[] itensTabela = {"Código", "Disciplina", "Pré-requisito", "Situação"};
 
-        DefaultTableModel modeloMaterias;
         modeloMaterias = new DefaultTableModel(itensTabela,0);
         JTable tabelaMaterias = new JTable(modeloMaterias);
 
-        JScrollPane painelMaterias = new JScrollPane(tabelaMaterias);
+        painelMaterias = new JScrollPane(tabelaMaterias);
 
         painelMaterias.setVisible(false);
 
@@ -106,6 +107,16 @@ public class PainelRematricula extends JFrame {
 
     }
     private void iniciar() {
+
+        if(txtNome.getText().isEmpty() || txtMatricula.getText().isEmpty()){
+            JOptionPane.showMessageDialog(this, "OS CAMPOS NOME E MATRÍCULA NÃO PODEM ESTAR VAZIOS",
+                    "AVISO", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // ao clicar em iniciar, limpa o vetor de concluidas, para caso for cadastrar outro periodo
+        concluidas.clear();
+
         //pega o periodo escolhido no combo (index 0 = 1º periodo, por isso o +1)
         int periodo = cbPeriodos.getSelectedIndex() + 1;
 
@@ -114,6 +125,12 @@ public class PainelRematricula extends JFrame {
             //lista so com as materias do periodo anterior ao escolhido
             ArrayList<Materia> anteriores = new ArrayList<>();
             for (Materia m : new Arquivos().importarDoTxt()) {
+
+                //coloca como concluidas, todas as matérias dos períodos anteriores
+                if (m.getPeriodo() < periodo - 1) {
+                    concluidas.add(m.getCodigo());
+                }
+
                 if (m.getPeriodo() == periodo - 1) {
                     anteriores.add(m);
                 }
@@ -122,11 +139,69 @@ public class PainelRematricula extends JFrame {
             //abre o dialogo e so continua quando ele for fechado (modal)
             DialogoMateriasFeitas dialogo = new DialogoMateriasFeitas(this, periodo - 1, anteriores);
             dialogo.setVisible(true);
-            //guarda os codigos das materias que o aluno marcou
-            concluidas = dialogo.getConcluidas();
+
+            //guarda os codigos das materias que o aluno marcou como concluidas
+            concluidas.addAll(dialogo.getConcluidas());
         }
+
+        atualizarTabela();
+
+        //após fechar o diálogo, o painel que estava oculto, passa a aparecer na tela
+        painelMaterias.setVisible(true);
+        revalidate();
+        repaint();
     }
 
+    //analisa o período selecionado e devolve a lista de matérias desse período
+    private ArrayList<Materia> materiasDoPeriodo() {
+
+        // pega o indice da box, para fazer referencia ao periodo
+        int periodo = cbPeriodos.getSelectedIndex() + 1;
+        ArrayList<Materia> lista = new ArrayList<>();
+
+        //pega apenas as materias do periodo selecionado
+        for (Materia m : new Arquivos().importarDoTxt()){
+            if(m.getPeriodo() == periodo){
+                lista.add(m);
+            }
+        }
+        return lista;
+    }
+
+    private void atualizarTabela(){
+        ArrayList<Materia> tabelaAtualizada = materiasDoPeriodo();
+
+        //zera as linhas da tabela antes de preencher
+        modeloMaterias.setRowCount(0);
+
+        for(Materia m : tabelaAtualizada){
+            if(estaDisponivel(m)) {
+                modeloMaterias.addRow(new Object[]{m.getCodigo(), m.getNomeMateria(), textoPreRequisito(m), "Disponível"});
+            }
+        }
+
+    }
+
+    //meotod criado para controlar quais materias aparecerão na tabela em atualizarTabela()
+    private boolean estaDisponivel(Materia m){
+
+        //percorre os pre-requisitos da materia em questão, se estiverem dentro de concluídas, retorna true
+        for(String cod : m.getPreRequisitos()){
+            if(!concluidas.contains(cod)){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private String textoPreRequisito(Materia m){
+
+        if(m.getPreRequisitos().isEmpty()){
+            return "-";
+        }
+
+        return String.join(", ",m.getPreRequisitos());
+    }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(new Runnable() {

@@ -33,7 +33,7 @@ public class DialogoMateriasFeitas extends JDialog {
             painelLista.add(cb);
         }
 
-        //scroll caso tenha muita materia mas acho que nao vai precisa
+        //scroll caso tenha muita materia mas acho que nao vai precisar
         add(new JScrollPane(painelLista), BorderLayout.CENTER);
 
         //painel do botao, alinhado a direita
@@ -50,7 +50,9 @@ public class DialogoMateriasFeitas extends JDialog {
                 }
             }
             //fecha o dialogo
+
             dispose();
+
         });
 
         //fechar no X só fecha o dialogo, não o programa
@@ -64,4 +66,6 @@ public class DialogoMateriasFeitas extends JDialog {
     public ArrayList<String> getConcluidas() {
         return concluidas;
     }
+
+
 }
