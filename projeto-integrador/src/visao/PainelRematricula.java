@@ -20,6 +20,8 @@ public class PainelRematricula extends JFrame {
     private JButton btnMatricular;
     private JButton btnCancelarMatricula;
     private JButton btnConcluir;
+    private JTable tabelaMaterias;
+
     //atributos do dialogoMateriasFeitas
     private DefaultTableModel modeloMaterias;
     private JScrollPane painelMaterias;
@@ -27,7 +29,7 @@ public class PainelRematricula extends JFrame {
 
     //array pras materias concluidas
     private ArrayList<String> concluidas = new ArrayList<>();
-    private ArrayList<Materia> matriculadas = new ArrayList<>();
+    private ArrayList<String> matriculadas = new ArrayList<>();
 
     public PainelRematricula(){
 
@@ -72,7 +74,7 @@ public class PainelRematricula extends JFrame {
         String[] itensTabela = {"Código", "Disciplina", "Pré-requisito", "Situação"};
 
         modeloMaterias = new DefaultTableModel(itensTabela,0);
-        JTable tabelaMaterias = new JTable(modeloMaterias);
+        tabelaMaterias = new JTable(modeloMaterias);
 
         painelMaterias = new JScrollPane(tabelaMaterias);
 
@@ -105,6 +107,62 @@ public class PainelRematricula extends JFrame {
             }
         });
 
+        //muda a situação do painel para matriculado
+        btnMatricular.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int[] linhas= tabelaMaterias.getSelectedRows();
+
+                for(int linha : linhas){
+                    //lê o código da linha (coluna 0).
+                    String codigo = (String) modeloMaterias.getValueAt(linha, 0);
+
+                    //confere se matriculados possui o codigo da linha, se nao possui, adiciona
+                    if(!matriculadas.contains(codigo)){
+                        matriculadas.add(codigo);
+                        //acessa a coluna 3 da linha e coloca "matriculado"
+                        modeloMaterias.setValueAt("Matriculado", linha, 3);
+                    }
+                }
+            }
+        });
+
+        btnCancelarMatricula.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int[] linhas= tabelaMaterias.getSelectedRows();
+
+                for(int linha : linhas){
+                    //lê o código da linha (coluna 0).
+                    String codigo = (String) modeloMaterias.getValueAt(linha, 0);
+
+                    //confere se matriculados possui o codigo da linha, se possui, remove
+                    if(matriculadas.contains(codigo)){
+                        matriculadas.remove(codigo);
+                        //acessa a coluna 3 da linha e coloca "disponivel"
+                        modeloMaterias.setValueAt("Disponível", linha, 3);
+                    }
+                }
+            }
+        });
+
+        btnConcluir.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String nome = txtNome.getText().trim();
+                String matricula = txtMatricula.getText().trim();
+
+                if(matriculadas.isEmpty()){
+                    JOptionPane.showMessageDialog(painelMatricula,"Nenhuma matéria matriculada", "AVISO",
+                            JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+
+                concluir();
+
+            }
+        });
+
     }
     private void iniciar() {
 
@@ -114,8 +172,9 @@ public class PainelRematricula extends JFrame {
             return;
         }
 
-        // ao clicar em iniciar, limpa o vetor de concluidas, para caso for cadastrar outro periodo
+        // ao clicar em iniciar, limpa o vetor de concluidas e matriculadas, para caso for cadastrar outro periodo
         concluidas.clear();
+        matriculadas.clear();
 
         //pega o periodo escolhido no combo (index 0 = 1º periodo, por isso o +1)
         int periodo = cbPeriodos.getSelectedIndex() + 1;
@@ -201,6 +260,29 @@ public class PainelRematricula extends JFrame {
         }
 
         return String.join(", ",m.getPreRequisitos());
+    }
+
+    private void concluir() {
+
+        //valida se tem materia matriculada
+        if (matriculadas.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Matricule pelo menos uma matéria.");
+            return;
+        }
+
+        //monta as linhas do comprovante
+        ArrayList<String> linhas = new ArrayList<>();
+        for (Materia m : materiasDoPeriodo()) {
+            if (matriculadas.contains(m.getCodigo())) {
+                linhas.add(m.getCodigo() + " - " + m.getNomeMateria());
+            }
+        }
+
+        int periodo = cbPeriodos.getSelectedIndex() + 1;
+
+        //abre o comprovante
+        new DialogoComprovanteMatricula(this, txtNome.getText(), txtMatricula.getText(),
+                periodo, linhas).setVisible(true);
     }
 
     public static void main(String[] args) {

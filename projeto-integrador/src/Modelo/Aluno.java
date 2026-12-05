@@ -2,16 +2,17 @@ package Modelo;
 
 import java.util.ArrayList;
 
-public class Aluno extends Pessoa{
+public class Aluno {
 
     private String matricula;
     private int periodo;
     private ArrayList<String> concluidas;
     private ArrayList<String> matriculadas;
+    private String nome;
 
 
     public Aluno(String nome, String matricula, ArrayList<String> concluidas, ArrayList<String> matriculadas, int periodo) {
-        super(nome);
+        this.nome = nome;
         this.matricula = matricula;
         this.concluidas = concluidas;
         this.matriculadas = matriculadas;
