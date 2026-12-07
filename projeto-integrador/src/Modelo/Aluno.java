@@ -1,8 +1,10 @@
 package Modelo;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class Aluno {
+public class Aluno implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private String matricula;
     private int periodo;
@@ -18,6 +20,10 @@ public class Aluno {
         this.matriculadas = matriculadas;
         this.periodo = periodo;
     }
+
+    public String getNome() {return nome;}
+
+    public int getPeriodo() {return periodo;}
 
     public String getMatricula() {
         return matricula;

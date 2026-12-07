@@ -5,7 +5,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-
+import Modelo.Aluno;
 import Modelo.Materia;
 import Serviços.Arquivos;
 //importando a tela de matereas feitas
@@ -21,6 +21,7 @@ public class PainelRematricula extends JFrame {
     private JButton btnCancelarMatricula;
     private JButton btnConcluir;
     private JTable tabelaMaterias;
+    private JButton btnVerMatriculas;
 
     //atributos do dialogoMateriasFeitas
     private DefaultTableModel modeloMaterias;
@@ -84,6 +85,10 @@ public class PainelRematricula extends JFrame {
 
         JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.RIGHT));
 
+        //botao que abre a tela com todos os alunos matriculados
+        btnVerMatriculas = new JButton("Ver matrículas");
+        painelBotoes.add(btnVerMatriculas);
+
         btnMatricular = new JButton("Matricular");
         painelBotoes.add(btnMatricular);
 
@@ -143,6 +148,14 @@ public class PainelRematricula extends JFrame {
                         modeloMaterias.setValueAt("Disponível", linha, 3);
                     }
                 }
+            }
+        });
+        //le o .dat (deserializacao) e abre o dialogo com os alunos
+        btnVerMatriculas.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                //PainelRematricula.this porque aqui dentro o this seria o ActionListener
+                new DialogoMatriculasFeitas(PainelRematricula.this, new Arquivos().lerMatriculas()).setVisible(true);
             }
         });
 
@@ -279,6 +292,14 @@ public class PainelRematricula extends JFrame {
         }
 
         int periodo = cbPeriodos.getSelectedIndex() + 1;
+
+
+        //DESSERIALIZACAO
+        //monta o aluno com os dados da tela e salva no .dat
+        //new ArrayList<>(...) salva uma copia, porque o iniciar() da clear nas listas originais
+        Aluno aluno = new Aluno(txtNome.getText().trim(), txtMatricula.getText().trim(),
+                new ArrayList<>(concluidas), new ArrayList<>(matriculadas), periodo);
+        new Arquivos().salvarMatricula(aluno);
 
         //abre o comprovante
         new DialogoComprovanteMatricula(this, txtNome.getText(), txtMatricula.getText(),
